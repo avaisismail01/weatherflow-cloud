@@ -9,3 +9,9 @@ variable "project_name" {
   type        = string
   default     = "weatherflow-cloud"
 }
+
+# No default on purpose: your email stays in terraform.tfvars, which git ignores.
+variable "alert_email" {
+  description = "Email address that receives failure alerts."
+  type        = string
+}

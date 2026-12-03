@@ -31,7 +31,7 @@ flowchart LR
 | Transform | AWS Glue (PySpark) | Cleans JSON into columnar Parquet; runs **daily** to keep DPU cost low |
 | Metadata | Glue Data Catalog | Table definitions so the files can be queried |
 | Query | Amazon Athena | Serverless SQL directly on S3; partitions keep scans tiny |
-| Monitoring | Amazon CloudWatch | Logs and failure alarms |
+| Monitoring | CloudWatch, EventBridge, SNS | Emails me if the Lambda fails or stops running, or if the Glue job fails |
 | Infrastructure | Terraform | Whole stack deployed or destroyed with one command |
 | CI | GitHub Actions | Checks code and Terraform on every push |
 
@@ -68,7 +68,7 @@ First full run on 3 December 2026: 30 days of backfilled history plus the first 
 - [x] 30-day backfill of hourly history (2,160 readings)
 - [x] Glue PySpark job: JSON → Parquet partitioned by date, daily, with its own least-privilege role
 - [x] Glue Data Catalog table (partition projection, no crawler) + Athena queries
-- [ ] CloudWatch alarms
+- [x] Email alerts for failed or missing runs, tested by making the Glue job fail on purpose
 - [ ] GitHub Actions CI
 - [ ] Results: sample queries and screenshots
 
@@ -91,10 +91,13 @@ Prerequisites: an AWS account, [AWS CLI v2](https://aws.amazon.com/cli/), [Terra
 ```powershell
 aws login
 cd terraform
+Copy-Item example.tfvars terraform.tfvars   # then put your own email in it
 terraform init
 terraform plan
 terraform apply
 ```
+
+AWS then emails you a link to confirm the alert subscription.
 
 To remove everything and stop all costs:
 
