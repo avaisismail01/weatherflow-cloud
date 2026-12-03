@@ -50,7 +50,7 @@ flowchart LR
 - [x] Terraform: S3 data lake bucket (private, encrypted, lifecycle rules)
 - [x] Lambda extractor + EventBridge hourly schedule, with a least-privilege IAM role and unit tests
 - [x] 30-day backfill of hourly history (2,160 readings)
-- [ ] Glue PySpark job: JSON → partitioned Parquet
+- [x] Glue PySpark job: JSON → Parquet partitioned by date, daily, with its own least-privilege role
 - [ ] Glue Data Catalog + Athena queries
 - [ ] CloudWatch alarms
 - [ ] GitHub Actions CI
@@ -63,8 +63,8 @@ docs/        setup guides and notes
 terraform/   infrastructure as code
 lambda/      extract function (Python)
 scripts/     30-day backfill of past weather, run from a laptop
-tests/       unit tests, no AWS needed
-glue/        PySpark job (coming)
+tests/       unit tests, no AWS needed (Spark tests need PySpark and Java)
+glue/        PySpark transform job
 ```
 
 ## Run it yourself
