@@ -48,7 +48,7 @@ flowchart LR
 
 - [x] Secure AWS account setup (MFA, IAM user, budgets) – [guide](docs/00-aws-safe-setup.md)
 - [x] Terraform: S3 data lake bucket (private, encrypted, lifecycle rules)
-- [ ] Lambda extractor + EventBridge hourly schedule
+- [x] Lambda extractor + EventBridge hourly schedule, with a least-privilege IAM role and unit tests
 - [ ] Glue PySpark job: JSON → partitioned Parquet
 - [ ] Glue Data Catalog + Athena queries
 - [ ] CloudWatch alarms
@@ -60,7 +60,8 @@ flowchart LR
 ```
 docs/        setup guides and notes
 terraform/   infrastructure as code
-lambda/      extract function (coming)
+lambda/      extract function (Python)
+tests/       unit tests, no AWS needed
 glue/        PySpark job (coming)
 ```
 
