@@ -44,6 +44,22 @@ flowchart LR
 - **Budget alerts:** zero-spend and $5/month AWS Budgets.
 - **Cost-aware design:** Glue runs once a day instead of hourly (about 24× cheaper), Parquet + date partitions keep Athena scans to kilobytes, lifecycle rules delete old query results.
 
+## Results so far
+
+First full run on 3 December 2026: 30 days of backfilled history plus the first live readings.
+
+| City | Readings | Avg °C | Min °C | Max °C | Avg humidity % | Max wind km/h |
+|---|---|---|---|---|---|---|
+| Munich | 721 | 4.0 | -3.1 | 13.9 | 84 | 31.0 |
+| Nuremberg | 721 | 4.0 | -5.5 | 14.5 | 81 | 24.0 |
+| Berlin | 721 | 3.6 | -4.9 | 11.9 | 80 | 28.6 |
+
+![Athena query editor showing the city summary query and its three result rows](docs/images/athena_city_summary.png)
+
+- Query: [city_summary.sql](sql/city_summary.sql), which scanned only **28 KB**
+- Data quality: [data_quality.sql](sql/data_quality.sql) found **0 duplicates** and **0 missing hours** across the 30 backfilled days
+- Glue run: 94 seconds on 2 workers, about **$0.02**
+
 ## Progress
 
 - [x] Secure AWS account setup (MFA, IAM user, budgets) – [guide](docs/00-aws-safe-setup.md)
@@ -51,7 +67,7 @@ flowchart LR
 - [x] Lambda extractor + EventBridge hourly schedule, with a least-privilege IAM role and unit tests
 - [x] 30-day backfill of hourly history (2,160 readings)
 - [x] Glue PySpark job: JSON → Parquet partitioned by date, daily, with its own least-privilege role
-- [ ] Glue Data Catalog + Athena queries
+- [x] Glue Data Catalog table (partition projection, no crawler) + Athena queries
 - [ ] CloudWatch alarms
 - [ ] GitHub Actions CI
 - [ ] Results: sample queries and screenshots
@@ -65,6 +81,7 @@ lambda/      extract function (Python)
 scripts/     30-day backfill of past weather, run from a laptop
 tests/       unit tests, no AWS needed (Spark tests need PySpark and Java)
 glue/        PySpark transform job
+sql/         Athena queries, deployed as saved queries
 ```
 
 ## Run it yourself

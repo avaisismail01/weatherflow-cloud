@@ -12,3 +12,8 @@ output "transform_job" {
   description = "Name of the Glue transform job."
   value       = aws_glue_job.transform.name
 }
+
+output "athena_workgroup" {
+  description = "Choose this workgroup in the Athena console."
+  value       = aws_athena_workgroup.weather.name
+}
