@@ -12,6 +12,11 @@ It is the cloud version of my earlier local pipeline, [weatherflow-etl](https://
 
 ## Architecture
 
+![WeatherFlow Cloud architecture: EventBridge triggers a Lambda every hour that saves raw JSON to S3; a daily Glue PySpark job writes partitioned Parquet that Athena queries; CloudWatch alarms and an EventBridge rule send email alerts through SNS](docs/images/architecture.png)
+
+<details>
+<summary>Text version of the diagram</summary>
+
 ```mermaid
 flowchart LR
     A[EventBridge<br/>every hour] --> B[Lambda<br/>extract from Open-Meteo API]
@@ -26,6 +31,8 @@ flowchart LR
     H --> J[SNS email alert]
     I --> J
 ```
+
+</details>
 
 | Layer | Service | Why |
 |---|---|---|
@@ -49,6 +56,8 @@ flowchart LR
    - keeps one row per city and hour (the newest),
    - converts rain to **mm per hour**, because live readings cover 15 minutes and history covers a full hour,
    - writes Parquet partitioned by date.
+![The Glue job turns two raw JSON formats into one clean table in four steps: flatten, validate, deduplicate and convert rain to mm per hour](docs/images/data_transformation.png)
+
 4. **Query.** Athena reads the Parquet files in S3 through a Data Catalog table. Three [saved queries](sql/) are deployed by Terraform.
 
 ## Security and cost by design
@@ -60,6 +69,8 @@ flowchart LR
 - **No secrets in Git:** Terraform state and `terraform.tfvars` (my alert email) are ignored; the repo has an [example file](terraform/example.tfvars).
 - **Cost guards:** budget alerts at $0 and $5 a month; Glue limited to 2 workers, a 10-minute timeout and no retries; Athena stops any query above 100 MB; old query results and logs are deleted automatically.
 - **Cost-aware design:** Glue runs once a day instead of hourly (about 24× cheaper); Parquet and date partitions keep Athena scans to kilobytes. Estimated running cost: **under $1 a month**.
+
+![Access matrix: the Lambda may only write to raw/ and its logs, the Glue job reads raw/ and scripts/ and writes processed/, alarms may only publish to SNS, and the public is blocked](docs/images/security_least_privilege.png)
 
 ## Results
 
@@ -75,6 +86,10 @@ First full run on 3 December 2026: 30 days of backfilled history plus the first 
 
 - [city_summary.sql](sql/city_summary.sql) scanned only **28 KB**.
 - A Glue run takes about 90 seconds on 2 workers and costs about **$0.02**.
+
+A month of the cleaned data, queried with Athena (daily average temperature, 24 hourly readings per city per day):
+
+![Line chart of daily average temperature in Berlin, Munich and Nuremberg from 4 November to 3 December 2026, falling from around 10 °C in mid-November to just below freezing at the end of the month](docs/images/daily_temperature_30_days.png)
 
 After the first full day of running on its own:
 
