@@ -1,0 +1,55 @@
+# Runs on every push and pull request. It never touches AWS: it only checks the code.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: # lets you start it by hand from the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Python tests (incl. PySpark)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # Same versions as AWS Glue 5.0: Python 3.11 and Spark 3.5.
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install PySpark
+        run: pip install "pyspark==3.5.4"
+
+      - name: Run tests
+        run: python -m unittest discover tests -v
+
+  terraform:
+    name: Terraform format and validate
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: hashicorp/setup-terraform@v3
+
+      - name: Check formatting
+        run: terraform fmt -check -recursive
+
+      # -backend=false: no AWS login needed, nothing is created.
+      - name: Init
+        run: terraform init -backend=false -input=false
+
+      - name: Validate
+        run: terraform validate

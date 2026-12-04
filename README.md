@@ -1,5 +1,6 @@
 # WeatherFlow Cloud
 
+[![CI](https://github.com/avaisismail01/weatherflow-cloud/actions/workflows/ci.yml/badge.svg)](https://github.com/avaisismail01/weatherflow-cloud/actions/workflows/ci.yml)
 ![Terraform](https://img.shields.io/badge/IaC-Terraform-7B42BC?logo=terraform&logoColor=white)
 ![AWS](https://img.shields.io/badge/Cloud-AWS-FF9900?logo=amazonwebservices&logoColor=white)
 ![PySpark](https://img.shields.io/badge/Transform-PySpark-E25A1C?logo=apachespark&logoColor=white)
